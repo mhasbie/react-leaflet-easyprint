@@ -6,7 +6,7 @@ react-leaflet-easyprint Changelog
 
 * Add React 18/19 and React-Leaflet v4/v5 compatibility
 * Replace legacy `MapControl` and `withLeaflet` APIs with `useMap` and `forwardRef`
-* Preserve the imperative `ref.printMap(size, filename)` helper and `ref.leafletElement`, fixing the size mapping so `Current` now resolves to `CurrentSize` (A4 sizes still map to the `'<size> page'` class names leaflet-easyPrint registers)
+* Preserve the imperative `ref.printMap(size, filename)` helper and `ref.leafletElement`, fixing the size mapping so `Current` (and its legacy `'Current page'` alias) now resolves to `CurrentSize` (A4 sizes still map to the `'<size> page'` class names leaflet-easyPrint registers)
 * Add `onEasyPrintStart` and `onEasyPrintFinished` props for the `easyPrint-start` and `easyPrint-finished` map events
 * Replace Babel, Jest, and Webpack with a Rollup build (ESM and CJS bundles) and Vitest/Playwright tests; remove the `lib` build
 * Modernize package metadata (`type`, `exports`, `main`/`module`, `files`, `sideEffects`) and peer dependencies (`leaflet ^1.9.4`, `react ^18 || ^19`, `react-leaflet ^4 || ^5`)

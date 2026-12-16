@@ -91,9 +91,9 @@ Refer [leaflet-easyPrint options](https://github.com/rowanwins/leaflet-easyPrint
 
 ### Methods / Using programmatically
 
-Use a React ref to call `printMap(size, filename)` programmatically. The `size` argument accepts `'Current'` or `'CurrentSize'`, `'A4Portrait'`, `'A4Landscape'`, or the `className` of a custom size, and is translated to the size names leaflet-easyPrint registers internally. Refer to the [leaflet-easyPrint documentation](https://github.com/rowanwins/leaflet-easyPrint#methods--using-programmatically) for parameters accepted by its `printMap()`.
+Use a React ref to call `printMap(size, filename)` programmatically. The `size` argument is required and accepts `'Current'`, `'CurrentSize'`, or `'Current page'`, `'A4Portrait'`, `'A4Landscape'` (or their already-normalized `'A4Portrait page'` / `'A4Landscape page'` forms), or the `className` of a custom size, and is translated to the size names leaflet-easyPrint registers internally. Refer to the [leaflet-easyPrint documentation](https://github.com/rowanwins/leaflet-easyPrint#methods--using-programmatically) for parameters accepted by its `printMap()`.
 
-The underlying leaflet-easyPrint control instance is also available as `ref.current.leafletElement`.
+The underlying leaflet-easyPrint control instance is also available as `ref.current.leafletElement`. Calling `leafletElement.printMap(...)` directly bypasses the translation above, so it requires the upstream spellings (`'CurrentSize'`, `'A4Portrait page'`, `'A4Landscape page'`, or a custom size's `className`).
 
 
 #### Example
@@ -102,6 +102,7 @@ The underlying leaflet-easyPrint control instance is also available as `ref.curr
 
 ...
 
+<button onClick={() => printControlRef.current?.printMap('Current', 'MyFileName')} >Print Map at Current Size</button>
 <button onClick={() => printControlRef.current?.printMap('A4Portrait', 'MyFileName')} >Print Map</button>
 
 ...

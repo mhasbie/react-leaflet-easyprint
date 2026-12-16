@@ -10,7 +10,9 @@ const EVENT_BINDINGS = [
 ];
 
 function normalizePrintSize(size) {
-	if (size === 'Current' || size === 'CurrentSize') {
+	// 'Current page' was produced by the legacy wrapper, which appended
+	// ' page' to every size; accept it as an alias for 'CurrentSize'.
+	if (size === 'Current' || size === 'CurrentSize' || size === 'Current page') {
 		return 'CurrentSize';
 	}
 	if (size === 'A4Portrait' || size === 'A4Landscape') {

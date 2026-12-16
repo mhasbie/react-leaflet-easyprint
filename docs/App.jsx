@@ -347,11 +347,13 @@ function App() {
 							<hr />
 							<p>
 								Use a React ref to call <code>printMap(size, filename)</code> programmatically.
-								The <code>size</code> argument accepts <code>'Current'</code> or <code>'CurrentSize'</code>,{' '}
+								The <code>size</code> argument is required and accepts <code>'Current'</code>,{' '}
+								<code>'CurrentSize'</code>, or <code>'Current page'</code>,{' '}
 								<code>'A4Portrait'</code>, <code>'A4Landscape'</code>, or the <code>className</code> of a
 								custom size, and is translated to the size names leaflet-easyPrint registers internally.
 								The underlying leaflet-easyPrint control instance is also available as{' '}
-								<code>ref.current.leafletElement</code>.
+								<code>ref.current.leafletElement</code>; calling it directly bypasses that translation
+								and requires the upstream spellings (e.g. <code>'CurrentSize'</code>).
 							</p>
 							<div className="table-responsive">
 								<table className="table table-hover table-striped table-bordered mb-0">

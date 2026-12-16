@@ -24971,7 +24971,7 @@
     ["easyPrint-finished", "onEasyPrintFinished"]
   ];
   function normalizePrintSize(size) {
-    if (size === "Current" || size === "CurrentSize") {
+    if (size === "Current" || size === "CurrentSize" || size === "Current page") {
       return "CurrentSize";
     }
     if (size === "A4Portrait" || size === "A4Landscape") {
@@ -25419,10 +25419,13 @@ function Example() {
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "printMap(size, filename)" }),
           " programmatically. The ",
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "size" }),
-          " argument accepts ",
+          " argument is required and accepts ",
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "'Current'" }),
-          " or ",
+          ",",
+          " ",
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "'CurrentSize'" }),
+          ", or ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "'Current page'" }),
           ",",
           " ",
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "'A4Portrait'" }),
@@ -25433,7 +25436,9 @@ function Example() {
           " of a custom size, and is translated to the size names leaflet-easyPrint registers internally. The underlying leaflet-easyPrint control instance is also available as",
           " ",
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "ref.current.leafletElement" }),
-          "."
+          "; calling it directly bypasses that translation and requires the upstream spellings (e.g. ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "'CurrentSize'" }),
+          ")."
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "table-responsive", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "table table-hover table-striped table-bordered mb-0", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { className: "thead-dark", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [

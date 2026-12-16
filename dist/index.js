@@ -28,7 +28,7 @@ const EVENT_BINDINGS = [
   ["easyPrint-finished", "onEasyPrintFinished"]
 ];
 function normalizePrintSize(size) {
-  if (size === "Current" || size === "CurrentSize") {
+  if (size === "Current" || size === "CurrentSize" || size === "Current page") {
     return "CurrentSize";
   }
   if (size === "A4Portrait" || size === "A4Landscape") {

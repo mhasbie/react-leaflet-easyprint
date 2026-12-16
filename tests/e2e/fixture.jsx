@@ -15,6 +15,9 @@ function App() {
 				<button onClick={() => printControlRef.current?.printMap('A4Portrait', 'fixture-file')}>
 					Print programmatically
 				</button>
+				<button onClick={() => printControlRef.current?.printMap('Current', 'fixture-file')}>
+					Print current programmatically
+				</button>
 				<output data-testid="print-event">{printEvent}</output>
 				<output data-testid="print-size">{printSize}</output>
 			</div>

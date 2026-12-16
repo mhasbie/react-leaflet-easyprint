@@ -34,6 +34,23 @@ test('prints programmatically through the ref and reports easyPrint events', asy
 	await expect(page.getByTestId('print-event')).toHaveText('finished', { timeout: 15000 });
 });
 
+test('prints current size programmatically through the ref (issue #4 regression)', async ({ page }) => {
+	await page.getByRole('button', { name: 'Print current programmatically' }).click();
+
+	await expect(page.getByTestId('print-event')).toHaveText('started');
+	await expect(page.getByTestId('print-size')).toHaveText('CurrentSize');
+	await expect(page.getByTestId('print-event')).toHaveText('finished', { timeout: 15000 });
+});
+
+test('starts a print from the control Current Size button', async ({ page }) => {
+	const printControl = page.locator('.leaflet-control-easyPrint');
+	await printControl.locator('a#leafletEasyPrint').hover();
+	await printControl.locator('.easyPrintSizeMode .CurrentSize').click();
+
+	await expect(page.getByTestId('print-event')).toHaveText('started');
+	await expect(page.getByTestId('print-size')).toHaveText('CurrentSize');
+});
+
 test('starts a print from the control size-mode buttons', async ({ page }) => {
 	const printControl = page.locator('.leaflet-control-easyPrint');
 	await printControl.locator('a#leafletEasyPrint').hover();

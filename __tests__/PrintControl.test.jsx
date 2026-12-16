@@ -167,16 +167,22 @@ describe('PrintControl', () => {
 		act(() => {
 			printControlRef.current.printMap('Current', 'current-file');
 			printControlRef.current.printMap('CurrentSize', 'current-size-file');
+			printControlRef.current.printMap('Current page', 'current-page-file');
 			printControlRef.current.printMap('A4Portrait', 'portrait-file');
 			printControlRef.current.printMap('A4Landscape', 'landscape-file');
+			printControlRef.current.printMap('A4Portrait page', 'portrait-page-file');
+			printControlRef.current.printMap('A4Landscape page', 'landscape-page-file');
 			printControlRef.current.printMap('customClass', 'custom-file');
 		});
 
 		expect(printMap.mock.calls).toEqual([
 			['CurrentSize', 'current-file'],
 			['CurrentSize', 'current-size-file'],
+			['CurrentSize', 'current-page-file'],
 			['A4Portrait page', 'portrait-file'],
 			['A4Landscape page', 'landscape-file'],
+			['A4Portrait page', 'portrait-page-file'],
+			['A4Landscape page', 'landscape-page-file'],
 			['customClass', 'custom-file'],
 		]);
 	});
