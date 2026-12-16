@@ -4,6 +4,8 @@ react-leaflet-easyprint Changelog
 
 ## 3.0.0 (2026-12-16)
 
+* Wait for tile/grid layers (auto-detected from the map, or via the `tileLayer` option) and for every image in the map container to finish loading before capturing a resized (A4/custom size) export, so tiles and markers that come into view with the resize are present in the print/export PNG. `tileWait` is now the polling interval and a new `tileTimeout` option (default 10000 ms) bounds the wait.
+* Fix the portrait/landscape orientation detection, which compared the CSS width/height strings instead of their numeric values.
 * Vendor leaflet-easyPrint as a local fork (`src/vendor/leaflet-easyPrint.js`, bundling `dom-to-image` and `file-saver` directly) instead of bundling the upstream UMD build
 * Fix print/export aborting when a map image cannot be fetched — e.g. a marker shadow whose default Leaflet asset path 404s in a bundled app (issue #1): failed images are replaced with a transparent placeholder so the export completes, and the map/controls are restored after a failed export instead of being left resized or hidden
 * Add React 18/19 and React-Leaflet v4/v5 compatibility

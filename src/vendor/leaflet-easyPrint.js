@@ -11,6 +11,13 @@
  *   Images that load successfully are unaffected.
  * - Map/control state is restored after a failed export (previously the catch
  *   handlers left the map resized/hidden), and easyPrint-finished fires either way.
+ * - Before capturing a resized (A4 and custom size) export, the plugin now waits
+ *   for all tile/grid layers (auto-detected from the map, or via the `tileLayer`
+ *   option) to finish loading and for every image in the map container to load,
+ *   so tiles/markers that come into view with the resize are present in the
+ *   export. The wait gives up after `tileTimeout` (default 10000 ms) and proceeds
+ *   best-effort. Orientation is now derived from the numeric page size, fixing
+ *   the previously string-compared portrait/landscape assignment.
  */
 import L from 'leaflet';
 import domtoimage from 'dom-to-image';
@@ -28,6 +35,7 @@ L.Control.EasyPrint = L.Control.extend({
     exportOnly: false,
     hidden: false,
     tileWait: 500,
+    tileTimeout: 10000,
     hideControlContainer: true,
     hideClasses: [],
     customWindowTitle: window.document.title,
@@ -175,7 +183,9 @@ L.Control.EasyPrint = L.Control.extend({
     pageSize = pageSize[0]
     this.mapContainer.style.width = pageSize.width + 'px';
     this.mapContainer.style.height = pageSize.height + 'px';
-    if (this.mapContainer.style.width > this.mapContainer.style.height) {
+    var widthNum = parseInt(this.mapContainer.style.width, 10) || 0;
+    var heightNum = parseInt(this.mapContainer.style.height, 10) || 0;
+    if (heightNum > widthNum) {
       this.orientation = 'portrait';
     } else {
       this.orientation = 'landscape';
@@ -183,21 +193,76 @@ L.Control.EasyPrint = L.Control.extend({
     this._map.setView(this.originalState.center);
     this._map.setZoom(this.originalState.zoom);
     this._map.invalidateSize();
-    if (this.options.tileLayer) {
-      this._pausePrint(sizeMode)
-    } else {
-      this._printOpertion(sizeMode)
-    }
+    this._waitForReady(sizeMode);
   },
 
-  _pausePrint: function (sizeMode) {
-    var plugin = this
-    var loadingTest = setInterval(function () { 
-      if(!plugin.options.tileLayer.isLoading()) {
-        clearInterval(loadingTest);
-        plugin._printOpertion(sizeMode)
+  // Collect the tile/grid layers that may still be loading: the
+  // `tileLayer` option (single or array) plus every layer added to the map
+  // that exposes `isLoading()` (GridLayer/TileLayer instances).
+  _getTileLayers: function () {
+    var layers = [];
+    if (this.options.tileLayer) {
+      if (Array.isArray(this.options.tileLayer)) {
+        for (var i = 0; i < this.options.tileLayer.length; i++) {
+          layers.push(this.options.tileLayer[i]);
+        }
+      } else {
+        layers.push(this.options.tileLayer);
       }
-    }, plugin.options.tileWait);
+    }
+    this._map.eachLayer(function (layer) {
+      if (layer && typeof layer.isLoading === 'function' && layers.indexOf(layer) === -1) {
+        layers.push(layer);
+      }
+    });
+    return layers;
+  },
+
+  // Wait until every known tile layer has finished loading and every image
+  // inside the map container has finished loading (or failed), then
+  // proceed with the capture. Without this, tiles/markers that are still
+  // in flight when the A4 size swap happens are captured before they can
+  // appear. The wait gives up after `tileTimeout` ms and proceeds best-effort.
+  _waitForReady: function (sizeMode) {
+    var plugin = this;
+    var startedAt = Date.now();
+    var timeout = plugin.options.tileTimeout || 10000;
+    var timer = null;
+
+    var checkReady = function () {
+      var layers = plugin._getTileLayers();
+      for (var i = 0; i < layers.length; i++) {
+        if (layers[i] && typeof layers[i].isLoading === 'function' && layers[i].isLoading()) {
+          return false;
+        }
+      }
+      var container = plugin._map.getContainer();
+      if (container) {
+        var imgs = container.querySelectorAll('img');
+        for (var j = 0; j < imgs.length; j++) {
+          if (!imgs[j].complete) return false;
+        }
+      }
+      return true;
+    };
+
+    var tick = function () {
+      if (checkReady() || (Date.now() - startedAt) > timeout) {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        plugin._printOpertion(sizeMode);
+      } else {
+        timer = setTimeout(tick, plugin.options.tileWait || 500);
+      }
+    };
+
+    if (checkReady()) {
+      plugin._printOpertion(sizeMode);
+    } else {
+      timer = setTimeout(tick, plugin.options.tileWait || 500);
+    }
   },
 
   _printOpertion: function (sizemode) {

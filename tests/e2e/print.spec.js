@@ -1,4 +1,44 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+// The map starts at 800x500; an A4 export is 715x1045 (portrait) or 1045x715
+// (landscape). Count tile pixels only in rows below the original map height,
+// i.e. rows that only exist after the A4 resize.
+async function countTilePixelsBelow(page, dataUrl, minY) {
+	return await page.evaluate(async ({ dataUrl, minY }) => {
+		const img = new Image();
+		await new Promise((resolve, reject) => {
+			img.onload = resolve;
+			img.onerror = reject;
+			img.src = dataUrl;
+		});
+		const canvas = document.createElement('canvas');
+		canvas.width = img.width;
+		canvas.height = img.height;
+		const ctx = canvas.getContext('2d');
+		ctx.drawImage(img, 0, 0);
+		const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+		const width = canvas.width;
+		let count = 0;
+		for (let i = 0; i < data.length; i += 4) {
+			const y = Math.floor(i / 4 / width);
+			if (y >= minY && data[i] === 60 && data[i + 1] === 120 && data[i + 2] === 200) {
+				count++;
+			}
+		}
+		return count;
+	}, { dataUrl, minY });
+}
+
+async function exportA4AndCountTilePixels(page, buttonName, minY) {
+	const downloadPromise = page.waitForEvent('download', { timeout: 20000 });
+	await page.getByRole('button', { name: buttonName }).click();
+	await expect(page.getByTestId('print-event')).toHaveText('finished', { timeout: 20000 });
+	const download = await downloadPromise;
+	const filePath = await download.path();
+	const buffer = await readFile(filePath);
+	return await countTilePixelsBelow(page, 'data:image/png;base64,' + buffer.toString('base64'), minY);
+}
 
 test.beforeEach(async ({ page }) => {
 	const pageErrors = [];
@@ -59,6 +99,18 @@ test('exports a PNG even when a marker shadow image cannot be fetched (issue #1 
 	await expect(page.getByTestId('print-event')).toHaveText('finished', { timeout: 15000 });
 	const download = await downloadPromise;
 	expect(download.suggestedFilename()).toBe('fixture-file.png');
+});
+
+test('exports A4 portrait with tiles that finish loading after the resize', async ({ page }) => {
+	// Original map is 800x500; A4 portrait export is 715x1045.
+	const count = await exportA4AndCountTilePixels(page, 'Print programmatically', 500);
+	expect(count).toBeGreaterThan(0);
+});
+
+test('exports A4 landscape with tiles that finish loading after the resize', async ({ page }) => {
+	// Original map is 800x500; A4 landscape export is 1045x715.
+	const count = await exportA4AndCountTilePixels(page, 'Print landscape programmatically', 500);
+	expect(count).toBeGreaterThan(0);
 });
 
 test('starts a print from the control size-mode buttons', async ({ page }) => {

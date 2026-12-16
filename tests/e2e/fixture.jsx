@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import L from 'leaflet';
-import { MapContainer, Marker } from 'react-leaflet';
+import { MapContainer, Marker, TileLayer } from 'react-leaflet';
 import PrintControl from '../../dist/index.js';
 
 // Issue #1 regression: the icon image loads, but its shadow image 404s
@@ -37,6 +37,9 @@ function App() {
 				<button onClick={() => printControlRef.current?.printMap('A4Portrait', 'fixture-file')}>
 					Print programmatically
 				</button>
+				<button onClick={() => printControlRef.current?.printMap('A4Landscape', 'fixture-file')}>
+					Print landscape programmatically
+				</button>
 				<button onClick={() => printControlRef.current?.printMap('Current', 'fixture-file')}>
 					Print current programmatically
 				</button>
@@ -50,6 +53,7 @@ function App() {
 				maxZoom={5}
 				className="map"
 			>
+				<TileLayer url="/tile/{z}/{x}/{y}.png" />
 				<Marker position={[0, 0]} icon={brokenShadowIcon} />
 				<Marker position={[0.5, 0.5]} icon={validShadowIcon} />
 				<PrintControl

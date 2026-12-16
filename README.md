@@ -79,8 +79,9 @@ Refer [leaflet-easyPrint options](https://github.com/rowanwins/leaflet-easyPrint
 | sizeModes | array | `['Current']` | Options available include `Current`, `A4Portrait`, `A4Landscape` or a custom size object |
 | defaultSizeTitles | object | `{Current: 'Current Size', A4Landscape: 'A4 Landscape', A4Portrait: 'A4 Portrait'}` | Button tooltips for the default page sizes |
 | exportOnly | Boolean | `false` | If set to `true` the map is exported to a png file |
-| tileLayer | Object | `null` | A tile layer that you can wait for to draw (helpful when resizing) |
-| tileWait | Integer | 500 | How long to wait for the tiles to draw (helpful when resizing) |
+| tileLayer | Object | `null` | A tile layer that you can wait for to draw (helpful when resizing). Tile/grid layers are also auto-detected from the map, so this is optional. |
+| tileWait | Integer | 500 | How often (ms) to re-check tile/image loading while waiting for tiles and images to finish (helpful when resizing). |
+| tileTimeout | Integer | 10000 | Give up waiting for tiles/images to load after this many ms and proceed with the capture best-effort. |
 | filename | string | 'map' | Name of the file if export only option set to true |
 | hidden | Boolean | false | Set to true if you don't want to display the toolbar. Instead you can create your own buttons or fire print events programmatically. You still need to add the control to the map. |
 | hideControlContainer | Boolean | true | Hides the leaflet controls like the zoom buttons and the attribution on the print out |

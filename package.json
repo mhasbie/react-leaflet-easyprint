@@ -27,7 +27,7 @@
 		"test": "vitest run",
 		"test:unit": "vitest run",
 		"test:e2e": "playwright test",
-		"test:e2e:build": "npm run build && node scripts/build-e2e.mjs",
+		"test:e2e:build": "node scripts/gen-tile.mjs && npm run build && node scripts/build-e2e.mjs",
 		"test:all": "npm run test:unit && npm run test:e2e"
 	},
 	"repository": {

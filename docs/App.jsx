@@ -338,8 +338,9 @@ function App() {
 										<tr><td><code>sizeModes</code></td><td>array</td><td><code>['Current']</code></td><td>Options available include <code>Current</code>, <code>A4Portrait</code>, <code>A4Landscape</code> or a custom size object.</td></tr>
 										<tr><td><code>defaultSizeTitles</code></td><td>object</td><td><code>{'{Current: \'Current Size\', A4Landscape: \'A4 Landscape\', A4Portrait: \'A4 Portrait\'}'}</code></td><td>Button tooltips for the default page sizes.</td></tr>
 										<tr><td><code>exportOnly</code></td><td>boolean</td><td><code>false</code></td><td>If set to <code>true</code> the map is exported to a png file.</td></tr>
-										<tr><td><code>tileLayer</code></td><td>object</td><td><code>null</code></td><td>A tile layer that you can wait for to draw (helpful when resizing).</td></tr>
-										<tr><td><code>tileWait</code></td><td>integer</td><td><code>500</code></td><td>How long to wait for the tiles to draw (helpful when resizing).</td></tr>
+										<tr><td><code>tileLayer</code></td><td>object</td><td><code>null</code></td><td>A tile layer that you can wait for to draw (helpful when resizing). Tile/grid layers are also auto-detected from the map, so this is optional.</td></tr>
+										<tr><td><code>tileWait</code></td><td>integer</td><td><code>500</code></td><td>How often (ms) to re-check tile/image loading while waiting for tiles and images to finish (helpful when resizing).</td></tr>
+										<tr><td><code>tileTimeout</code></td><td>integer</td><td><code>10000</code></td><td>Give up waiting for tiles/images to load after this many ms and proceed with the capture best-effort.</td></tr>
 										<tr><td><code>filename</code></td><td>string</td><td><code>'map'</code></td><td>Name of the file if export only option set to true.</td></tr>
 										<tr><td><code>hidden</code></td><td>boolean</td><td><code>false</code></td><td>Set to true if you don&apos;t want to display the toolbar. Instead you can create your own buttons or fire print events programmatically. You still need to add the control to the map.</td></tr>
 										<tr><td><code>hideControlContainer</code></td><td>boolean</td><td><code>true</code></td><td>Hides the leaflet controls like the zoom buttons and the attribution on the print out.</td></tr>
