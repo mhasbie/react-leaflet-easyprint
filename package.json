@@ -63,14 +63,12 @@
 		"esbuild": "^0.28.2",
 		"jsdom": "^29.0.2",
 		"leaflet": "^1.9.4",
+		"leaflet-easyprint": "^2.1.9",
 		"react": "^19.2.3",
 		"react-dom": "^19.2.3",
 		"react-leaflet": "^5.0.0",
 		"rollup": "^4.71.0",
 		"rollup-plugin-esbuild": "^6.2.1",
 		"vitest": "^4.1.6"
-	},
-	"dependencies": {
-		"leaflet-easyprint": "^2.1.9"
 	}
 }
