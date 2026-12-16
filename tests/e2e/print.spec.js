@@ -30,6 +30,51 @@ async function countTilePixelsBelow(page, dataUrl, minY) {
 	}, { dataUrl, minY });
 }
 
+async function countMarkerIconPixels(page, dataUrl) {
+	return await page.evaluate(async (dataUrl) => {
+		const icon = new Image();
+		await new Promise((resolve, reject) => {
+			icon.onload = resolve;
+			icon.onerror = reject;
+			icon.src = '/leaflet/images/marker-icon.png';
+		});
+		const iconCanvas = document.createElement('canvas');
+		iconCanvas.width = icon.width;
+		iconCanvas.height = icon.height;
+		const iconContext = iconCanvas.getContext('2d');
+		iconContext.drawImage(icon, 0, 0);
+		const iconPixels = iconContext.getImageData(0, 0, icon.width, icon.height).data;
+		const colors = new Map();
+		for (let i = 0; i < iconPixels.length; i += 4) {
+			if (iconPixels[i + 3] !== 255) continue;
+			const color = `${iconPixels[i]},${iconPixels[i + 1]},${iconPixels[i + 2]}`;
+			colors.set(color, (colors.get(color) || 0) + 1);
+		}
+		const markerColor = [...colors.entries()].sort((a, b) => b[1] - a[1])[0][0];
+		const [red, green, blue] = markerColor.split(',').map(Number);
+
+		const exported = new Image();
+		await new Promise((resolve, reject) => {
+			exported.onload = resolve;
+			exported.onerror = reject;
+			exported.src = dataUrl;
+		});
+		const canvas = document.createElement('canvas');
+		canvas.width = exported.width;
+		canvas.height = exported.height;
+		const context = canvas.getContext('2d');
+		context.drawImage(exported, 0, 0);
+		const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+		let count = 0;
+		for (let i = 0; i < pixels.length; i += 4) {
+			if (pixels[i] === red && pixels[i + 1] === green && pixels[i + 2] === blue) {
+				count++;
+			}
+		}
+		return count;
+	}, dataUrl);
+}
+
 async function exportA4AndCountTilePixels(page, buttonName, minY) {
 	const downloadPromise = page.waitForEvent('download', { timeout: 20000 });
 	await page.getByRole('button', { name: buttonName }).click();
@@ -37,7 +82,11 @@ async function exportA4AndCountTilePixels(page, buttonName, minY) {
 	const download = await downloadPromise;
 	const filePath = await download.path();
 	const buffer = await readFile(filePath);
-	return await countTilePixelsBelow(page, 'data:image/png;base64,' + buffer.toString('base64'), minY);
+	const dataUrl = 'data:image/png;base64,' + buffer.toString('base64');
+	return {
+		tilePixels: await countTilePixelsBelow(page, dataUrl, minY),
+		markerPixels: await countMarkerIconPixels(page, dataUrl)
+	};
 }
 
 test.beforeEach(async ({ page }) => {
@@ -103,14 +152,42 @@ test('exports a PNG even when a marker shadow image cannot be fetched (issue #1 
 
 test('exports A4 portrait with tiles that finish loading after the resize', async ({ page }) => {
 	// Original map is 800x500; A4 portrait export is 715x1045.
-	const count = await exportA4AndCountTilePixels(page, 'Print programmatically', 500);
-	expect(count).toBeGreaterThan(0);
+	const pixels = await exportA4AndCountTilePixels(page, 'Print programmatically', 500);
+	expect(pixels.tilePixels).toBeGreaterThan(0);
+	expect(pixels.markerPixels).toBeGreaterThan(0);
 });
 
 test('exports A4 landscape with tiles that finish loading after the resize', async ({ page }) => {
 	// Original map is 800x500; A4 landscape export is 1045x715.
-	const count = await exportA4AndCountTilePixels(page, 'Print landscape programmatically', 500);
-	expect(count).toBeGreaterThan(0);
+	const pixels = await exportA4AndCountTilePixels(page, 'Print landscape programmatically', 500);
+	expect(pixels.tilePixels).toBeGreaterThan(0);
+	expect(pixels.markerPixels).toBeGreaterThan(0);
+});
+
+test('prints A4 portrait with tiles and markers in the print image', async ({ page }) => {
+	await page.goto('/?exportOnly=false');
+	await page.evaluate(() => {
+		window.__printWrites = [];
+		window.open = () => ({
+			resizeTo() {},
+			document: {
+				body: { innerHTML: '' },
+				write(content) {
+					window.__printWrites.push(content);
+				},
+				close() {}
+			}
+		});
+	});
+
+	await page.getByRole('button', { name: 'Print programmatically' }).click();
+	await expect(page.getByTestId('print-event')).toHaveText('finished', { timeout: 20000 });
+
+	const printHtml = await page.evaluate(() => window.__printWrites.at(-1));
+	const dataUrl = printHtml.match(/<img src="([^"]+)"/)?.[1];
+	expect(dataUrl).toMatch(/^data:image\/png;base64,/);
+	expect(await countTilePixelsBelow(page, dataUrl, 500)).toBeGreaterThan(0);
+	expect(await countMarkerIconPixels(page, dataUrl)).toBeGreaterThan(0);
 });
 
 test('starts a print from the control size-mode buttons', async ({ page }) => {

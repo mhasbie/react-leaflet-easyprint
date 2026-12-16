@@ -29,6 +29,7 @@ function App() {
 	const printControlRef = useRef(null);
 	const [printEvent, setPrintEvent] = useState('idle');
 	const [printSize, setPrintSize] = useState('none');
+	const exportOnly = new URLSearchParams(window.location.search).get('exportOnly') !== 'false';
 
 	return (
 		<>
@@ -61,7 +62,7 @@ function App() {
 					position="topleft"
 					sizeModes={['Current', 'A4Portrait', 'A4Landscape']}
 					hideControlContainer={false}
-					exportOnly
+					exportOnly={exportOnly}
 					onEasyPrintStart={(event) => {
 						setPrintEvent('started');
 						// Pointer events from control clicks carry the size in target.className.
