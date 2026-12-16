@@ -19,7 +19,7 @@ Compatible with React-Leaflet v4 and v5. React 18 and 19 are supported.
 
 | Version	| Demo	|
 | ---		| ---	|
-| `react-leaflet@5.x`	| [`CodePen`](https://codepen.io/m_hasbie/pen/KwmLBej), [`example/react-leaflet-v5.html`](./example/react-leaflet-v5.html) |
+| `react-leaflet@5.x`	| [GitHub Pages](https://mhasbie.github.io/react-leaflet-easyprint/), [`CodePen`](https://codepen.io/m_hasbie/pen/KwmLBej), [`example/react-leaflet-v5.html`](./example/react-leaflet-v5.html) |
 | `react-leaflet@2.x`	| [`CodePen`](https://codepen.io/m_hasbie/full/RvpXBN) |
 | `react-leaflet@1.9.1`	| [`CodePen`](https://codepen.io/m_hasbie/full/BMWXxz) |
 
@@ -39,6 +39,8 @@ There is no UMD/global build. For browser use without a bundler, load the ESM bu
 ## Testing
 
 Unit tests run with Vitest and React Testing Library. Run the unit tests with `npm run test:unit`, or run the unit and browser tests with `npm run test:all`. The Playwright suite uses Chromium; install it locally with `npx playwright install chromium`.
+
+Run `npm run build:demo` to regenerate the bundle served by GitHub Pages after changing the demo source.
 
 ## Usage example for `react-leaflet` **v4 and v5**
 

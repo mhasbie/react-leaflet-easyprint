@@ -24,6 +24,7 @@
 	],
 	"scripts": {
 		"build": "rollup -c",
+		"build:demo": "npm run build && node scripts/build-demo.mjs",
 		"clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true}); require('fs').rmSync('lib',{recursive:true,force:true}); require('fs').rmSync('.e2e-build',{recursive:true,force:true});\"",
 		"prepublishOnly": "npm run build",
 		"test": "vitest run",
