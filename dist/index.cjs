@@ -1,4 +1,4 @@
-/*! react-leaflet-easyprint v3.0.0 | MIT */
+/*! react-leaflet-easyprint v3.0.1 | MIT */
 'use strict';
 
 var react = require('react');

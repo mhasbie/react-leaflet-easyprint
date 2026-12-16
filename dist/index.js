@@ -1,4 +1,4 @@
-/*! react-leaflet-easyprint v3.0.0 | MIT */
+/*! react-leaflet-easyprint v3.0.1 | MIT */
 import { forwardRef, useRef, useImperativeHandle, useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
