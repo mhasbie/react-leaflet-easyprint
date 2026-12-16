@@ -19460,7 +19460,7 @@
             this._marker.fire("moveend").fire("dragend", e);
           }
         });
-        var Marker = Layer.extend({
+        var Marker2 = Layer.extend({
           // @section
           // @aka Marker options
           options: {
@@ -19758,7 +19758,7 @@
           }
         });
         function marker(latlng, options) {
-          return new Marker(latlng, options);
+          return new Marker2(latlng, options);
         }
         var Path = Layer.extend({
           // @section
@@ -20428,7 +20428,7 @@
           }
         }
         function _pointToLayer(pointToLayerFn, geojson, latlng, options) {
-          return pointToLayerFn ? pointToLayerFn(geojson, latlng) : new Marker(latlng, options && options.markersInheritOptions && options);
+          return pointToLayerFn ? pointToLayerFn(geojson, latlng) : new Marker2(latlng, options && options.markersInheritOptions && options);
         }
         function coordsToLatLng(coords) {
           return new LatLng(coords[1], coords[0], coords[2]);
@@ -20476,7 +20476,7 @@
             });
           }
         };
-        Marker.include(PointToGeoJSON);
+        Marker2.include(PointToGeoJSON);
         Circle.include(PointToGeoJSON);
         CircleMarker.include(PointToGeoJSON);
         Polyline.include({
@@ -21112,7 +21112,7 @@
             return overlay;
           }
         });
-        var Popup = DivOverlay.extend({
+        var Popup2 = DivOverlay.extend({
           // @section
           // @aka Popup options
           options: {
@@ -21298,7 +21298,7 @@
           }
         });
         var popup = function(options, source) {
-          return new Popup(options, source);
+          return new Popup2(options, source);
         };
         Map2.mergeOptions({
           closePopupOnClick: true
@@ -21310,7 +21310,7 @@
           // @method openPopup(content: String|HTMLElement, latlng: LatLng, options?: Popup options): this
           // Creates a popup with the specified content and options and opens it in the given point on a map.
           openPopup: function(popup2, latlng, options) {
-            this._initOverlay(Popup, popup2, latlng, options).openOn(this);
+            this._initOverlay(Popup2, popup2, latlng, options).openOn(this);
             return this;
           },
           // @method closePopup(popup?: Popup): this
@@ -21329,7 +21329,7 @@
           // necessary event listeners. If a `Function` is passed it will receive
           // the layer as the first argument and should return a `String` or `HTMLElement`.
           bindPopup: function(content, options) {
-            this._popup = this._initOverlay(Popup, this._popup, content, options);
+            this._popup = this._initOverlay(Popup2, this._popup, content, options);
             if (!this._popupHandlersAdded) {
               this.on({
                 click: this._openPopup,
@@ -24019,14 +24019,14 @@
         exports2.LayerGroup = LayerGroup;
         exports2.LineUtil = LineUtil;
         exports2.Map = Map2;
-        exports2.Marker = Marker;
+        exports2.Marker = Marker2;
         exports2.Mixin = Mixin;
         exports2.Path = Path;
         exports2.Point = Point;
         exports2.PolyUtil = PolyUtil;
         exports2.Polygon = Polygon;
         exports2.Polyline = Polyline;
-        exports2.Popup = Popup;
+        exports2.Popup = Popup2;
         exports2.PosAnimation = PosAnimation;
         exports2.Projection = index;
         exports2.Rectangle = Rectangle;
@@ -24124,8 +24124,9 @@
   });
 
   // docs/App.jsx
-  var import_react10 = __toESM(require_react(), 1);
+  var import_react11 = __toESM(require_react(), 1);
   var import_client = __toESM(require_client(), 1);
+  var import_leaflet6 = __toESM(require_leaflet_src(), 1);
 
   // node_modules/@react-leaflet/core/lib/attribution.js
   var import_react = __toESM(require_react(), 1);
@@ -24160,6 +24161,12 @@
       map
     });
   }
+  function extendContext(source, extra) {
+    return Object.freeze({
+      ...source,
+      ...extra
+    });
+  }
   var LeafletContext = (0, import_react2.createContext)(null);
   function useLeafletContext() {
     const context = (0, import_react2.use)(LeafletContext);
@@ -24170,6 +24177,36 @@
   }
 
   // node_modules/@react-leaflet/core/lib/component.js
+  function createContainerComponent(useElement) {
+    function ContainerComponent(props, forwardedRef) {
+      const { instance, context } = useElement(props).current;
+      (0, import_react3.useImperativeHandle)(forwardedRef, () => instance);
+      const { children } = props;
+      return children == null ? null : /* @__PURE__ */ import_react3.default.createElement(LeafletContext, {
+        value: context
+      }, children);
+    }
+    return /* @__PURE__ */ (0, import_react3.forwardRef)(ContainerComponent);
+  }
+  function createDivOverlayComponent(useElement) {
+    function OverlayComponent(props, forwardedRef) {
+      const [isOpen, setOpen] = (0, import_react3.useState)(false);
+      const { instance } = useElement(props, setOpen).current;
+      (0, import_react3.useImperativeHandle)(forwardedRef, () => instance);
+      (0, import_react3.useEffect)(function updateOverlay() {
+        if (isOpen) {
+          instance.update();
+        }
+      }, [
+        instance,
+        isOpen,
+        props.children
+      ]);
+      const contentNode = instance._contentNode;
+      return contentNode ? /* @__PURE__ */ (0, import_react_dom.createPortal)(props.children, contentNode) : null;
+    }
+    return /* @__PURE__ */ (0, import_react3.forwardRef)(OverlayComponent);
+  }
   function createLeafComponent(useElement) {
     function LeafComponent(props, forwardedRef) {
       const { instance } = useElement(props).current;
@@ -24208,6 +24245,18 @@
       ...props,
       pane
     } : props;
+  }
+
+  // node_modules/@react-leaflet/core/lib/div-overlay.js
+  function createDivOverlayHook(useElement, useLifecycle) {
+    return function useDivOverlay(props, setOpen) {
+      const context = useLeafletContext();
+      const elementRef = useElement(withPane(props, context), context);
+      useAttribution(context.map, props.attribution);
+      useEventHandlers(elementRef.current, props.eventHandlers);
+      useLifecycle(elementRef.current, context, props, setOpen);
+      return elementRef;
+    };
   }
 
   // node_modules/@react-leaflet/core/lib/element.js
@@ -24275,6 +24324,16 @@
   }
 
   // node_modules/@react-leaflet/core/lib/generic.js
+  function createLayerComponent(createElement, updateElement) {
+    const useElement = createElementHook(createElement, updateElement);
+    const useLayer = createLayerHook(useElement);
+    return createContainerComponent(useLayer);
+  }
+  function createOverlayComponent(createElement, useLifecycle) {
+    const useElement = createElementHook(createElement);
+    const useOverlay = createDivOverlayHook(useElement, useLifecycle);
+    return createDivOverlayComponent(useOverlay);
+  }
   function createTileLayerComponent(createElement, updateElement) {
     const useElement = createElementHook(createElement, updateElement);
     const useLayer = createLayerHook(useElement);
@@ -24347,10 +24406,88 @@
   }
   var MapContainer = /* @__PURE__ */ (0, import_react8.forwardRef)(MapContainerComponent);
 
-  // node_modules/react-leaflet/lib/TileLayer.js
+  // node_modules/react-leaflet/lib/Marker.js
   var import_leaflet2 = __toESM(require_leaflet_src(), 1);
+  var Marker = createLayerComponent(function createMarker({ position, ...options }, ctx) {
+    const marker = new import_leaflet2.Marker(position, options);
+    return createElementObject(marker, extendContext(ctx, {
+      overlayContainer: marker
+    }));
+  }, function updateMarker(marker, props, prevProps) {
+    if (props.position !== prevProps.position) {
+      marker.setLatLng(props.position);
+    }
+    if (props.icon != null && props.icon !== prevProps.icon) {
+      marker.setIcon(props.icon);
+    }
+    if (props.zIndexOffset != null && props.zIndexOffset !== prevProps.zIndexOffset) {
+      marker.setZIndexOffset(props.zIndexOffset);
+    }
+    if (props.opacity != null && props.opacity !== prevProps.opacity) {
+      marker.setOpacity(props.opacity);
+    }
+    if (marker.dragging != null && props.draggable !== prevProps.draggable) {
+      if (props.draggable === true) {
+        marker.dragging.enable();
+      } else {
+        marker.dragging.disable();
+      }
+    }
+  });
+
+  // node_modules/react-leaflet/lib/Popup.js
+  var import_leaflet3 = __toESM(require_leaflet_src(), 1);
+  var import_react9 = __toESM(require_react(), 1);
+  var Popup = createOverlayComponent(function createPopup(props, context) {
+    const popup = new import_leaflet3.Popup(props, context.overlayContainer);
+    return createElementObject(popup, context);
+  }, function usePopupLifecycle(element, context, { position }, setOpen) {
+    (0, import_react9.useEffect)(function addPopup() {
+      const { instance } = element;
+      function onPopupOpen(event) {
+        if (event.popup === instance) {
+          instance.update();
+          setOpen(true);
+        }
+      }
+      function onPopupClose(event) {
+        if (event.popup === instance) {
+          setOpen(false);
+        }
+      }
+      context.map.on({
+        popupopen: onPopupOpen,
+        popupclose: onPopupClose
+      });
+      if (context.overlayContainer == null) {
+        if (position != null) {
+          instance.setLatLng(position);
+        }
+        instance.openOn(context.map);
+      } else {
+        context.overlayContainer.bindPopup(instance);
+      }
+      return function removePopup() {
+        var _a;
+        context.map.off({
+          popupopen: onPopupOpen,
+          popupclose: onPopupClose
+        });
+        (_a = context.overlayContainer) == null ? void 0 : _a.unbindPopup();
+        context.map.removeLayer(instance);
+      };
+    }, [
+      element,
+      context,
+      setOpen,
+      position
+    ]);
+  });
+
+  // node_modules/react-leaflet/lib/TileLayer.js
+  var import_leaflet4 = __toESM(require_leaflet_src(), 1);
   var TileLayer = createTileLayerComponent(function createTileLayer({ url, ...options }, context) {
-    const layer = new import_leaflet2.TileLayer(url, withPane(options, context));
+    const layer = new import_leaflet4.TileLayer(url, withPane(options, context));
     return createElementObject(layer, context);
   }, function updateTileLayer(layer, props, prevProps) {
     updateGridLayer(layer, props, prevProps);
@@ -24361,8 +24498,8 @@
   });
 
   // dist/index.js
-  var import_react9 = __toESM(require_react(), 1);
-  var import_leaflet3 = __toESM(require_leaflet_src(), 1);
+  var import_react10 = __toESM(require_react(), 1);
+  var import_leaflet5 = __toESM(require_leaflet_src(), 1);
   function getDefaultExportFromCjs(x) {
     return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
   }
@@ -25068,7 +25205,7 @@
   var FileSaverExports = requireFileSaver();
   var fileSaver = /* @__PURE__ */ getDefaultExportFromCjs(FileSaverExports);
   var IMAGE_PLACEHOLDER = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=";
-  import_leaflet3.default.Control.EasyPrint = import_leaflet3.default.Control.extend({
+  import_leaflet5.default.Control.EasyPrint = import_leaflet5.default.Control.extend({
     options: {
       title: "Print map",
       position: "topleft",
@@ -25115,24 +25252,24 @@
         }
         return sizeMode;
       }, this);
-      var container = import_leaflet3.default.DomUtil.create("div", "leaflet-control-easyPrint leaflet-bar leaflet-control");
+      var container = import_leaflet5.default.DomUtil.create("div", "leaflet-control-easyPrint leaflet-bar leaflet-control");
       if (!this.options.hidden) {
         this._addCss();
-        import_leaflet3.default.DomEvent.addListener(container, "mouseover", this._togglePageSizeButtons, this);
-        import_leaflet3.default.DomEvent.addListener(container, "mouseout", this._togglePageSizeButtons, this);
+        import_leaflet5.default.DomEvent.addListener(container, "mouseover", this._togglePageSizeButtons, this);
+        import_leaflet5.default.DomEvent.addListener(container, "mouseout", this._togglePageSizeButtons, this);
         var btnClass = "leaflet-control-easyPrint-button";
         if (this.options.exportOnly) btnClass = btnClass + "-export";
-        this.link = import_leaflet3.default.DomUtil.create("a", btnClass, container);
+        this.link = import_leaflet5.default.DomUtil.create("a", btnClass, container);
         this.link.id = "leafletEasyPrint";
         this.link.title = this.options.title;
-        this.holder = import_leaflet3.default.DomUtil.create("ul", "easyPrintHolder", container);
+        this.holder = import_leaflet5.default.DomUtil.create("ul", "easyPrintHolder", container);
         this.options.sizeModes.forEach(function(sizeMode) {
-          var btn = import_leaflet3.default.DomUtil.create("li", "easyPrintSizeMode", this.holder);
+          var btn = import_leaflet5.default.DomUtil.create("li", "easyPrintSizeMode", this.holder);
           btn.title = sizeMode.name;
-          import_leaflet3.default.DomUtil.create("a", sizeMode.className, btn);
-          import_leaflet3.default.DomEvent.addListener(btn, "click", this.printMap, this);
+          import_leaflet5.default.DomUtil.create("a", sizeMode.className, btn);
+          import_leaflet5.default.DomEvent.addListener(btn, "click", this.printMap, this);
         }, this);
-        import_leaflet3.default.DomEvent.disableClickPropagation(container);
+        import_leaflet5.default.DomEvent.disableClickPropagation(container);
       }
       return container;
     },
@@ -25495,8 +25632,8 @@
       width: 1045
     }
   });
-  import_leaflet3.default.easyPrint = function(options) {
-    return new import_leaflet3.default.Control.EasyPrint(options);
+  import_leaflet5.default.easyPrint = function(options) {
+    return new import_leaflet5.default.Control.EasyPrint(options);
   };
   var EVENT_BINDINGS = [
     ["easyPrint-start", "onEasyPrintStart"],
@@ -25531,12 +25668,12 @@
     });
     return cloned;
   }
-  var PrintControl = (0, import_react9.forwardRef)(function PrintControl2(props, ref) {
+  var PrintControl = (0, import_react10.forwardRef)(function PrintControl2(props, ref) {
     const map = useMap();
-    const controlRef = (0, import_react9.useRef)(null);
-    const propsRef = (0, import_react9.useRef)(props);
+    const controlRef = (0, import_react10.useRef)(null);
+    const propsRef = (0, import_react10.useRef)(props);
     propsRef.current = props;
-    (0, import_react9.useImperativeHandle)(ref, () => ({
+    (0, import_react10.useImperativeHandle)(ref, () => ({
       printMap: (size, filename) => {
         var _a;
         (_a = controlRef.current) == null ? void 0 : _a.printMap(normalizePrintSize(size), filename);
@@ -25549,8 +25686,8 @@
     delete options.leaflet;
     const { tileLayer, ...serializableOptions } = options;
     const optionKey = JSON.stringify(serializableOptions);
-    (0, import_react9.useEffect)(() => {
-      const control = import_leaflet3.default.easyPrint(cloneOptions(options));
+    (0, import_react10.useEffect)(() => {
+      const control = import_leaflet5.default.easyPrint(cloneOptions(options));
       controlRef.current = control;
       control.addTo(map);
       const handlers = {};
@@ -25576,6 +25713,14 @@
 
   // docs/App.jsx
   var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
+  var markerIcon = import_leaflet6.default.icon({
+    iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
+    shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41]
+  });
   var SIZE_MODES = ["Current", "A4Portrait", "A4Landscape"];
   var DEFAULT_OPTIONS = {
     position: "topleft",
@@ -25620,11 +25765,11 @@ function Example() {
     return { ...options, sizeModes: [...options.sizeModes] };
   }
   function App() {
-    const printControlRef = (0, import_react10.useRef)(null);
-    const [options, setOptions] = (0, import_react10.useState)(() => cloneOptions2(DEFAULT_OPTIONS));
-    const [appliedOptions, setAppliedOptions] = (0, import_react10.useState)(() => cloneOptions2(DEFAULT_OPTIONS));
-    const [printKey, setPrintKey] = (0, import_react10.useState)(0);
-    const [events, setEvents] = (0, import_react10.useState)([]);
+    const printControlRef = (0, import_react11.useRef)(null);
+    const [options, setOptions] = (0, import_react11.useState)(() => cloneOptions2(DEFAULT_OPTIONS));
+    const [appliedOptions, setAppliedOptions] = (0, import_react11.useState)(() => cloneOptions2(DEFAULT_OPTIONS));
+    const [printKey, setPrintKey] = (0, import_react11.useState)(0);
+    const [events, setEvents] = (0, import_react11.useState)([]);
     const applyOptions = (event) => {
       event.preventDefault();
       setAppliedOptions(cloneOptions2(options));
@@ -25703,7 +25848,9 @@ function Example() {
                 onEasyPrintFinished: handleEasyPrintFinished
               },
               printKey
-            )
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Marker, { position: [2.938926, 101.483459], icon: markerIcon, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Popup, { children: "Marker one" }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Marker, { position: [2.945, 101.495], icon: markerIcon, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Popup, { children: "Marker two" }) })
           ] }) }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "small text-muted mt-3 mb-0", children: "Hover the print button in the top-left corner of the map to reveal the size modes, or use the buttons above to print programmatically. Applying options recreates the control and clears the event log. The filename is taken from the applied options." })
         ] }) }) }),

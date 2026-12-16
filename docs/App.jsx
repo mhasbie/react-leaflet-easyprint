@@ -1,7 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MapContainer, TileLayer } from 'react-leaflet';
+import L from 'leaflet';
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import PrintControl from '../dist/index.js';
+
+const markerIcon = L.icon({
+	iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+	shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+	iconSize: [25, 41],
+	iconAnchor: [12, 41],
+	popupAnchor: [1, -34],
+	shadowSize: [41, 41],
+});
 
 const SIZE_MODES = ['Current', 'A4Portrait', 'A4Landscape'];
 
@@ -150,6 +160,12 @@ function App() {
 										onEasyPrintStart={handleEasyPrintStart}
 										onEasyPrintFinished={handleEasyPrintFinished}
 									/>
+									<Marker position={[2.938926, 101.483459]} icon={markerIcon}>
+										<Popup>Marker one</Popup>
+									</Marker>
+									<Marker position={[2.945, 101.495]} icon={markerIcon}>
+										<Popup>Marker two</Popup>
+									</Marker>
 								</MapContainer>
 							</div>
 							<p className="small text-muted mt-3 mb-0">
