@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>react-leaflet-easyprint Example for React-Leaflet v5</title>
+		<meta name="description" content="https://github.com/mhasbie/react-leaflet-easyprint">
+
+		<script type="importmap">
+		{
+			"imports": {
+				"react": "https://esm.sh/react@19.2.3",
+				"react-dom/client": "https://esm.sh/react-dom@19.2.3/client?external=react",
+				"react-leaflet": "https://esm.sh/react-leaflet@5.0.0?external=react,react-dom,leaflet",
+				"@react-leaflet/core": "https://esm.sh/@react-leaflet/core@3.0.0?external=react,react-dom,leaflet",
+				"leaflet": "https://esm.sh/leaflet@1.9.4",
+				"react-leaflet-easyprint": "https://esm.sh/react-leaflet-easyprint@3?external=react,react-dom,react-leaflet,leaflet"
+			}
+		}
+		</script>
+
+		<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" rel="stylesheet">
+		<style>
+			body {
+				font-family: Arial, Helvetica, sans-serif;
+				margin: 1rem;
+			}
+
+			.leaflet-container {
+				width: 100%;
+				height: calc(100vh - 8rem);
+				min-height: 360px;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="container"></div>
+
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.28.4/babel.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet-src.js"></script>
+		<script type="text/babel" data-type="module" data-presets="react">
+			import React, { useRef, useState } from 'react';
+			import { createRoot } from 'react-dom/client';
+			import { MapContainer, TileLayer } from 'react-leaflet';
+			import PrintControl from 'react-leaflet-easyprint';
+
+			function PrintExample() {
+				const printControlRef = useRef(null);
+				const [printEvent, setPrintEvent] = useState('idle');
+
+				return (
+					<div>
+						<h3>react-leaflet-easyprint</h3>
+						<p>
+							<button onClick={() => printControlRef.current?.printMap('A4Portrait', 'MyFileName')}>
+								Print programmatically
+							</button>
+							{' '}
+							{printEvent}
+						</p>
+						<MapContainer center={[2.938926, 101.483459]} zoom={12}>
+							<TileLayer
+								attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+								url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+							/>
+							<PrintControl
+								ref={printControlRef}
+								position="topleft"
+								sizeModes={['Current', 'A4Portrait', 'A4Landscape']}
+								hideControlContainer={false}
+								onEasyPrintStart={() => setPrintEvent('started')}
+								onEasyPrintFinished={() => setPrintEvent('finished')}
+							/>
+							<PrintControl
+								position="topleft"
+								sizeModes={['Current', 'A4Portrait', 'A4Landscape']}
+								hideControlContainer={false}
+								title="Export as PNG"
+								exportOnly
+							/>
+						</MapContainer>
+					</div>
+				);
+			}
+
+			createRoot(document.getElementById('container')).render(<PrintExample />);
+		</script>
+	</body>
+</html>

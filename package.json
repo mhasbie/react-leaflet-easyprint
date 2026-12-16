@@ -1,75 +1,76 @@
 {
 	"name": "react-leaflet-easyprint",
-	"version": "2.0.0",
+	"version": "3.0.0",
 	"description": "React wrapper of leaflet-easyPrint. A simple leaflet plugin which adds an icon to print or export a map.",
-	"main": "dist/react-leaflet-easyprint.min.js",
+	"type": "module",
+	"main": "./dist/index.cjs",
+	"module": "./dist/index.js",
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"require": "./dist/index.cjs",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"sideEffects": [
+		"./src/leafletGlobal.js"
+	],
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE",
+		"CHANGELOG.md"
+	],
 	"scripts": {
-		"build": "npm run build:lib && npm run build:dist",
-		"build:dist": "webpack src/index.js --output dist/react-leaflet-easyprint.min.js",
-		"build:lib": "npm run compile:lib",
-		"clean:lib": "rm -Rf ./lib",
-		"compile:lib": "babel src --out-dir lib",
+		"build": "rollup -c",
+		"clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true}); require('fs').rmSync('lib',{recursive:true,force:true}); require('fs').rmSync('.e2e-build',{recursive:true,force:true});\"",
 		"prepublishOnly": "npm run build",
-		"test": "jest"
+		"test": "vitest run",
+		"test:unit": "vitest run",
+		"test:e2e": "playwright test",
+		"test:e2e:build": "npm run build && node scripts/build-e2e.mjs",
+		"test:all": "npm run test:unit && npm run test:e2e"
 	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/mhasbie/react-leaflet-easyprint.git"
 	},
+	"homepage": "https://mhasbie.github.io/react-leaflet-easyprint/",
 	"keywords": [
 		"react",
 		"leaflet",
 		"react-leaflet",
 		"leaflet-easyprint",
-		"react-leaflet-easyprint"
+		"react-leaflet-easyprint",
+		"react-leaflet-v4",
+		"react-leaflet-v5"
 	],
 	"author": "M. Hasbie",
 	"license": "MIT",
 	"peerDependencies": {
-		"leaflet": "1.4.0",
-		"react-leaflet": "^1.9.1 || 2.2.0"
+		"leaflet": "^1.9.4",
+		"react": "^18.0.0 || ^19.0.0",
+		"react-leaflet": "^4.0.0 || ^5.0.0"
 	},
 	"devDependencies": {
-		"@babel/polyfill": "^7.2.5",
-		"babel-cli": "^6.26.0",
-		"babel-core": "^6.26.3",
-		"babel-eslint": "^10.0.1",
-		"babel-jest": "^23.6.0",
-		"babel-loader": "^7.1.5",
-		"babel-plugin-transform-class-properties": "^6.24.1",
-		"babel-plugin-transform-object-rest-spread": "^6.26.0",
-		"babel-preset-env": "^1.7.0",
-		"babel-preset-react": "^6.24.1",
-		"babel-preset-stage-0": "^6.24.1",
-		"babel-register": "^6.26.0",
-		"css-loader": "^2.0.2",
-		"enzyme": "^3.8.0",
-		"enzyme-adapter-react-16": "^1.7.1",
-		"eslint": "^5.11.0",
-		"eslint-plugin-react": "^7.11.1",
-		"jest": "^23.6.0",
-		"jest-enzyme": "^7.0.1",
-		"leaflet": "1.4.0",
-		"lodash": "^4.17.11",
-		"mime": "^1.6.0",
-		"prop-types": "^15.5.10",
-		"react": "^16.7.0",
-		"react-dom": "^16.7.0",
-		"react-leaflet": "2.2.0",
-		"webpack": "4.28.2",
-		"webpack-cli": "3.1.2",
-		"webpack-dev-server": "3.1.14"
+		"@playwright/test": "^1.65.2",
+		"@rollup/plugin-commonjs": "^29.0.0",
+		"@rollup/plugin-node-resolve": "^16.1.0",
+		"@testing-library/dom": "^10.4.2",
+		"@testing-library/jest-dom": "^6.9.1",
+		"@testing-library/react": "^16.3.0",
+		"esbuild": "^0.28.2",
+		"jsdom": "^29.0.2",
+		"leaflet": "^1.9.4",
+		"react": "^19.2.3",
+		"react-dom": "^19.2.3",
+		"react-leaflet": "^5.0.0",
+		"rollup": "^4.71.0",
+		"rollup-plugin-esbuild": "^6.2.1",
+		"vitest": "^4.1.6"
 	},
 	"dependencies": {
 		"leaflet-easyprint": "^2.1.9"
-	},
-    "jest": {
-        "collectCoverage": true,
-        "transform": {
-            ".*": "<rootDir>/node_modules/babel-jest"
-        },
-        "testMatch": [
-            "**/__tests__/**/?(*.)+(spec|test).[jt]s?(x)"
-        ]
-    }
+	}
 }
