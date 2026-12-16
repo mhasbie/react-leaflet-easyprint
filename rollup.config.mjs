@@ -16,9 +16,9 @@ const external = [
 
 const banner = `/*! ${pkg.name} v${pkg.version} | ${pkg.license} */`;
 
-// leaflet-easyprint ships only a UMD bundle (dist/bundle.js, inlining
-// dom-to-image and file-saver), so it is converted and bundled here rather
-// than externalized like the peer React/Leaflet packages.
+// The vendored leaflet-easyPrint fork (src/vendor/) and its dom-to-image /
+// file-saver dependencies are bundled here rather than externalized like
+// the peer React/Leaflet packages.
 const esbuildPlugin = esbuild({
 	include: /\.[jt]sx?$/,
 	exclude: /node_modules/,

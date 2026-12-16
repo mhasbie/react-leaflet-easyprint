@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MapContainer, useMap } from 'react-leaflet';
@@ -22,6 +22,7 @@ const MapCapture = ({ onMap }) => {
 describe('PrintControl', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
+		cleanup();
 	});
 
 	it('renders with the provided options and position', () => {
@@ -185,5 +186,52 @@ describe('PrintControl', () => {
 			['A4Landscape page', 'landscape-page-file'],
 			['customClass', 'custom-file'],
 		]);
+	});
+
+	it('restores hidden controls when cleaning up after a failed print (issue #1)', () => {
+		const printControlRef = createRef();
+		const { container } = render(
+			<MapContainer {...mapOptions}>
+				<PrintControl ref={printControlRef} hideControlContainer />
+			</MapContainer>
+		);
+		const control = printControlRef.current.leafletElement;
+		const controlContainer = container.querySelector('.leaflet-control-container');
+		controlContainer.style.display = 'none';
+
+		act(() => {
+			control._restoreAfterPrint();
+		});
+
+		expect(controlContainer.style.display).toBe('block');
+	});
+
+	it('removes the outer container after a failed first snapshot, with no placeholder div yet (issue #1)', () => {
+		const printControlRef = createRef();
+		const { container } = render(
+			<MapContainer {...mapOptions}>
+				<PrintControl ref={printControlRef} />
+			</MapContainer>
+		);
+		const control = printControlRef.current.leafletElement;
+		const mapContainer = control._map.getContainer();
+		control.originalState = {
+			mapWidth: '600px',
+			widthWasAuto: false,
+			widthWasPercentage: false,
+			mapHeight: '400px',
+			zoom: 1,
+			center: L.latLng([0, 0]),
+		};
+		control.outerContainer = control._createOuterContainer(mapContainer);
+		control.blankDiv = undefined;
+
+		act(() => {
+			control._restoreAfterPrint();
+		});
+
+		expect(container.contains(control.outerContainer)).toBe(false);
+		expect(container.contains(mapContainer)).toBe(true);
+		expect(mapContainer.style.width).toBe('600px');
 	});
 });

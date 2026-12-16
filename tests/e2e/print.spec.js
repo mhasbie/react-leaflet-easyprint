@@ -51,6 +51,16 @@ test('starts a print from the control Current Size button', async ({ page }) => 
 	await expect(page.getByTestId('print-size')).toHaveText('CurrentSize');
 });
 
+test('exports a PNG even when a marker shadow image cannot be fetched (issue #1 regression)', async ({ page }) => {
+	await expect(page.locator('img.leaflet-marker-shadow[src="/marker-shadow.png"]')).toBeVisible();
+	const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+	await page.getByRole('button', { name: 'Print programmatically' }).click();
+
+	await expect(page.getByTestId('print-event')).toHaveText('finished', { timeout: 15000 });
+	const download = await downloadPromise;
+	expect(download.suggestedFilename()).toBe('fixture-file.png');
+});
+
 test('starts a print from the control size-mode buttons', async ({ page }) => {
 	const printControl = page.locator('.leaflet-control-easyPrint');
 	await printControl.locator('a#leafletEasyPrint').hover();

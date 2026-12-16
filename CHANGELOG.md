@@ -4,6 +4,8 @@ react-leaflet-easyprint Changelog
 
 ## 3.0.0 (2026-12-16)
 
+* Vendor leaflet-easyPrint as a local fork (`src/vendor/leaflet-easyPrint.js`, bundling `dom-to-image` and `file-saver` directly) instead of bundling the upstream UMD build
+* Fix print/export aborting when a map image cannot be fetched — e.g. a marker shadow whose default Leaflet asset path 404s in a bundled app (issue #1): failed images are replaced with a transparent placeholder so the export completes, and the map/controls are restored after a failed export instead of being left resized or hidden
 * Add React 18/19 and React-Leaflet v4/v5 compatibility
 * Replace legacy `MapControl` and `withLeaflet` APIs with `useMap` and `forwardRef`
 * Preserve the imperative `ref.printMap(size, filename)` helper and `ref.leafletElement`, fixing the size mapping so `Current` (and its legacy `'Current page'` alias) now resolves to `CurrentSize` (A4 sizes still map to the `'<size> page'` class names leaflet-easyPrint registers)

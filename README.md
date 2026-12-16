@@ -32,7 +32,7 @@ Compatible with React-Leaflet v4 and v5. React 18 and 19 are supported.
 npm install react-leaflet-easyprint --save
 ```
 
-The `leaflet-easyprint` plugin (including its styles) is bundled into this package, so there is nothing extra to install or import.
+A vendored fork of the `leaflet-easyPrint` plugin (including its styles, plus `dom-to-image` and `file-saver`) is bundled into this package, so there is nothing extra to install or import.
 
 There is no UMD/global build. For browser use without a bundler, load the ESM bundle via an import map or an `+esm` CDN URL, as in the [standalone react-leaflet v5 example](./example/react-leaflet-v5.html).
 
@@ -114,10 +114,31 @@ The underlying leaflet-easyPrint control instance is also available as `ref.curr
 | Event | Data | Description |
 | --- | --- | --- |
 | onEasyPrintStart | `{ event }` | Fired when a print/export starts (`easyPrint-start`) |
-| onEasyPrintFinished | - | Fired when a print/export finishes (`easyPrint-finished`) |
+| onEasyPrintFinished | - | Fired when a print/export finishes (`easyPrint-finished`); also fired after a failed attempt, once the map and controls have been restored |
+
+## Troubleshooting
+
+### Export aborts / nothing downloads when the map has markers
+
+A marker whose icon or shadow image cannot be loaded — a common case is Leaflet's default marker assets (`marker-icon.png` / `marker-shadow.png`) returning 404 in bundled apps, where Leaflet cannot auto-detect their path — used to abort the whole PNG export. The bundled fork now substitutes a transparent placeholder for any image that fails to load, so the export completes; the affected marker shadow/icon simply won't appear in the output. Fix the asset URLs in your app so markers print correctly, for example with a bundler-friendly icon configuration:
+
+```javascript
+import L from 'leaflet';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+L.Icon.Default.mergeOptions({
+	iconRetinaUrl: markerIcon2x,
+	iconUrl: markerIcon,
+	shadowUrl: markerShadow,
+});
+```
+
+(Exact import paths vary by bundler; alternatively use a custom icon with a valid `shadowUrl`, an icon without a shadow, or a `L.divIcon`.) Note that the placeholder substitution is silent for any image that cannot be fetched, including tiles — check your browser's Network tab for failed image requests if parts of the export look empty.
 
 # Credits
-Credits goes to [rowanwins](https://github.com/rowanwins) and all the [contributors](https://github.com/rowanwins/leaflet-easyPrint/graphs/contributors) for the original work.
+Credits goes to [rowanwins](https://github.com/rowanwins) and all the [contributors](https://github.com/rowanwins/leaflet-easyPrint/graphs/contributors) for the original work. This package bundles a vendored fork of leaflet-easyPrint ([`src/vendor/leaflet-easyPrint.js`](./src/vendor/leaflet-easyPrint.js), MIT licensed, Copyright Rowan Winsemius) with the local modifications described in that file's header.
 
 # License
 

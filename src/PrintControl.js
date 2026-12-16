@@ -1,8 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
-import './leafletGlobal';
-import 'leaflet-easyprint';
+import './vendor/leaflet-easyPrint';
 
 const EVENT_BINDINGS = [
 	['easyPrint-start', 'onEasyPrintStart'],

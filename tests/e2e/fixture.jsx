@@ -1,7 +1,29 @@
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MapContainer } from 'react-leaflet';
+import L from 'leaflet';
+import { MapContainer, Marker } from 'react-leaflet';
 import PrintControl from '../../dist/index.js';
+
+// Issue #1 regression: the icon image loads, but its shadow image 404s
+// (the test server has no /marker-shadow.png route). Exporting the map
+// must not abort just because this decorative image cannot be fetched.
+const brokenShadowIcon = L.icon({
+	iconUrl: '/leaflet/images/marker-icon.png',
+	shadowUrl: '/marker-shadow.png',
+	iconSize: [25, 41],
+	iconAnchor: [12, 41],
+	shadowSize: [41, 41],
+});
+
+// Control case: a marker whose shadow image loads successfully must be
+// exported as-is (the placeholder only applies to failed fetches).
+const validShadowIcon = L.icon({
+	iconUrl: '/leaflet/images/marker-icon.png',
+	shadowUrl: '/leaflet/images/marker-shadow.png',
+	iconSize: [25, 41],
+	iconAnchor: [12, 41],
+	shadowSize: [41, 41],
+});
 
 function App() {
 	const printControlRef = useRef(null);
@@ -28,6 +50,8 @@ function App() {
 				maxZoom={5}
 				className="map"
 			>
+				<Marker position={[0, 0]} icon={brokenShadowIcon} />
+				<Marker position={[0.5, 0.5]} icon={validShadowIcon} />
 				<PrintControl
 					ref={printControlRef}
 					position="topleft"
