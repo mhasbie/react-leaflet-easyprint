@@ -19,7 +19,7 @@ Compatible with React-Leaflet v4 and v5. React 18 and 19 are supported.
 
 | Version	| Demo	|
 | ---		| ---	|
-| `react-leaflet@5.x`	| [`example/react-leaflet-v5.html`](./example/react-leaflet-v5.html) |
+| `react-leaflet@5.x`	| [`CodePen`](https://codepen.io/m_hasbie/pen/KwmLBej), [`example/react-leaflet-v5.html`](./example/react-leaflet-v5.html) |
 | `react-leaflet@2.x`	| [`CodePen`](https://codepen.io/m_hasbie/full/RvpXBN) |
 | `react-leaflet@1.9.1`	| [`CodePen`](https://codepen.io/m_hasbie/full/BMWXxz) |
 

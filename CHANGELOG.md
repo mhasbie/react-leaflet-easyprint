@@ -12,7 +12,7 @@ react-leaflet-easyprint Changelog
 * Modernize package metadata (`type`, `exports`, `main`/`module`, `files`, `sideEffects`) and peer dependencies (`leaflet ^1.9.4`, `react ^18 || ^19`, `react-leaflet ^4 || ^5`)
 * Breaking: remove the UMD bundles. Browser/CDN users should load the ESM bundle via an import map or an `+esm` CDN URL (see the standalone react-leaflet v5 example) instead of the `ReactLeafletEasyprint` global
 * Breaking: drop support for `react-leaflet` v1 and v2, React 16, and Leaflet 1.4
-* Keep the legacy react-leaflet v1/v2 example pages unchanged for reference; they use the removed UMD build
+* Keep the legacy react-leaflet v1/v2 example pages unchanged for reference; they are pinned to the removed 2.0.0 UMD build on CDN
 
 
 ## 2.0.0 (2019-02-02)
