@@ -2,6 +2,10 @@ react-leaflet-easyprint Changelog
 =========================
 
 
+## 3.0.1 (2026-12-16)
+
+* Fix missing tiles and markers in A4 demo output when forced `height: 100% !important` styles collapse the map inside EasyPrint's temporary wrapper; add regression coverage for resized tile and marker output.
+
 ## 3.0.0 (2026-12-16)
 
 * Wait for tile/grid layers (auto-detected from the map, or via the `tileLayer` option) and for every image in the map container to finish loading before capturing a resized (A4/custom size) export, so tiles and markers that come into view with the resize are present in the print/export PNG. `tileWait` is now the polling interval and a new `tileTimeout` option (default 10000 ms) bounds the wait.

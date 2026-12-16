@@ -25885,7 +25885,7 @@ function Example() {
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "btn btn-sm btn-primary", onClick: () => printSize("A4Portrait"), children: "Print A4 Portrait" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "btn btn-sm btn-primary", onClick: () => printSize("A4Landscape"), children: "Print A4 Landscape" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "map-frame", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(MapContainer, { center: [2.938926, 101.483459], zoom: 12, className: "h-100", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "map-frame", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(MapContainer, { center: [2.938926, 101.483459], zoom: 12, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
               TileLayer,
               {

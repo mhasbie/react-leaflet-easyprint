@@ -148,7 +148,7 @@ function App() {
 								</button>
 							</div>
 							<div className="map-frame">
-								<MapContainer center={[2.938926, 101.483459]} zoom={12} className="h-100">
+								<MapContainer center={[2.938926, 101.483459]} zoom={12}>
 									<TileLayer
 										attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 										url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
