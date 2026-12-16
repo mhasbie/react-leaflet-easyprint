@@ -25885,7 +25885,7 @@ function Example() {
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "btn btn-sm btn-primary", onClick: () => printSize("A4Portrait"), children: "Print A4 Portrait" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "btn btn-sm btn-primary", onClick: () => printSize("A4Landscape"), children: "Print A4 Landscape" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "map-frame", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(MapContainer, { center: [2.938926, 101.483459], zoom: 12, className: "h-100", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "map-frame", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(MapContainer, { center: [2.938926, 101.483459], zoom: 12, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
               TileLayer,
               {
@@ -25978,28 +25978,15 @@ function Example() {
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", { id: "codepen", className: "row mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-12", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4", children: "CodePen demo" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-          "iframe",
-          {
-            height: "420",
-            style: { width: "100%" },
-            scrolling: "no",
-            title: "react-leaflet-easyprint demo on CodePen",
-            src: "https://codepen.io/m_hasbie/embed/KwmLBej?default-tab=html%2Cresult",
-            frameBorder: "no",
-            loading: "lazy",
-            allowFullScreen: true,
-            children: [
-              "See the Pen ",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io/m_hasbie/pen/KwmLBej", children: "react-leaflet-easyprint demo" }),
-              " by M. Hasbie (",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io/m_hasbie", children: "@m_hasbie" }),
-              ") on ",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io", children: "CodePen" }),
-              "."
-            ]
-          }
-        )
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("iframe", { height: "420", style: { width: "100%" }, scrolling: "no", title: "react-leaflet-easyprint example for react-leaflet@5.x", src: "https://codepen.io/editor/m_hasbie/embed/01a27d34-9ac4-72aa-aa11-e0b128b99146?default-tab=js%2Cresult&theme-id=-2", frameborder: "no", loading: "lazy", allowtransparency: "true", children: [
+          "See the Pen ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io/editor/m_hasbie/pen/01a27d34-9ac4-72aa-aa11-e0b128b99146", children: "react-leaflet-easyprint example for react-leaflet@5.x" }),
+          " by M. Hasbie (",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io/m_hasbie", children: "@m_hasbie" }),
+          ") on ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io", children: "CodePen" }),
+          "."
+        ] })
       ] }) }) }) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", { id: "installation", className: "row mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-12", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4", children: "Installation" }),
@@ -26236,7 +26223,7 @@ function Example() {
   }
   (0, import_client.createRoot)(document.getElementById("container")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
 })();
-/*! react-leaflet-easyprint v3.0.0 | MIT */
+/*! react-leaflet-easyprint v3.0.1 | MIT */
 /*! @source http://purl.eligrey.com/github/FileSaver.js/blob/master/FileSaver.js */
 /*! Bundled license information:
 

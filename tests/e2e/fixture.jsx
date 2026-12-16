@@ -47,30 +47,32 @@ function App() {
 				<output data-testid="print-event">{printEvent}</output>
 				<output data-testid="print-size">{printSize}</output>
 			</div>
-			<MapContainer
-				center={[0, 0]}
-				zoom={4}
-				minZoom={1}
-				maxZoom={5}
-				className="map"
-			>
-				<TileLayer url="/tile/{z}/{x}/{y}.png" />
-				<Marker position={[0, 0]} icon={brokenShadowIcon} />
-				<Marker position={[0.5, 0.5]} icon={validShadowIcon} />
-				<PrintControl
-					ref={printControlRef}
-					position="topleft"
-					sizeModes={['Current', 'A4Portrait', 'A4Landscape']}
-					hideControlContainer={false}
-					exportOnly={exportOnly}
-					onEasyPrintStart={(event) => {
-						setPrintEvent('started');
-						// Pointer events from control clicks carry the size in target.className.
-						setPrintSize(String(event.event?.target?.className ?? event.event));
-					}}
-					onEasyPrintFinished={() => setPrintEvent('finished')}
-				/>
-			</MapContainer>
+			<div className="map-frame">
+				<MapContainer
+					center={[0, 0]}
+					zoom={4}
+					minZoom={1}
+					maxZoom={5}
+					className="map"
+				>
+					<TileLayer url="/tile/{z}/{x}/{y}.png" />
+					<Marker position={[0, 0]} icon={brokenShadowIcon} />
+					<Marker position={[0.5, 0.5]} icon={validShadowIcon} />
+					<PrintControl
+						ref={printControlRef}
+						position="topleft"
+						sizeModes={['Current', 'A4Portrait', 'A4Landscape']}
+						hideControlContainer={false}
+						exportOnly={exportOnly}
+						onEasyPrintStart={(event) => {
+							setPrintEvent('started');
+							// Pointer events from control clicks carry the size in target.className.
+							setPrintSize(String(event.event?.target?.className ?? event.event));
+						}}
+						onEasyPrintFinished={() => setPrintEvent('finished')}
+					/>
+				</MapContainer>
+			</div>
 		</>
 	);
 }

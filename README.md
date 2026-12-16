@@ -138,6 +138,20 @@ L.Icon.Default.mergeOptions({
 
 (Exact import paths vary by bundler; alternatively use a custom icon with a valid `shadowUrl`, an icon without a shadow, or a `L.divIcon`.) Note that the placeholder substitution is silent for any image that cannot be fetched, including tiles — check your browser's Network tab for failed image requests if parts of the export look empty.
 
+### A4 output is missing map tiles or markers
+
+The map can collapse while printing if its height is forced to `100% !important` (for example by Bootstrap's `h-100` class). EasyPrint temporarily moves the map into a wrapper and resizes it to the selected page dimensions; the forced percentage height can override that size. Remove `h-100` from the map and avoid `!important` on its height. Keep the map inside a parent with a defined height and use a normal percentage rule if needed:
+
+```css
+.map-frame {
+	height: 500px;
+}
+
+.leaflet-container {
+	height: 100%;
+}
+```
+
 # Credits
 Credits goes to [rowanwins](https://github.com/rowanwins) and all the [contributors](https://github.com/rowanwins/leaflet-easyPrint/graphs/contributors) for the original work. This package bundles a vendored fork of leaflet-easyPrint ([`src/vendor/leaflet-easyPrint.js`](./src/vendor/leaflet-easyPrint.js), MIT licensed, Copyright Rowan Winsemius) with the local modifications described in that file's header.
 

@@ -148,7 +148,7 @@ function App() {
 								</button>
 							</div>
 							<div className="map-frame">
-								<MapContainer center={[2.938926, 101.483459]} zoom={12} className="h-100">
+								<MapContainer center={[2.938926, 101.483459]} zoom={12}>
 									<TileLayer
 										attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 										url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -258,18 +258,10 @@ function App() {
 						<div className="card-body">
 							<h2 className="h4">CodePen demo</h2>
 							<hr />
-							<iframe
-								height="420"
-								style={{ width: '100%' }}
-								scrolling="no"
-								title="react-leaflet-easyprint demo on CodePen"
-								src="https://codepen.io/m_hasbie/embed/KwmLBej?default-tab=html%2Cresult"
-								frameBorder="no"
-								loading="lazy"
-								allowFullScreen
-							>
-								See the Pen <a href="https://codepen.io/m_hasbie/pen/KwmLBej">react-leaflet-easyprint demo</a> by M. Hasbie
-								(<a href="https://codepen.io/m_hasbie">@m_hasbie</a>) on <a href="https://codepen.io">CodePen</a>.
+							<iframe height="420" style={{ width: '100%' }} scrolling="no" title="react-leaflet-easyprint example for react-leaflet@5.x" src="https://codepen.io/editor/m_hasbie/embed/01a27d34-9ac4-72aa-aa11-e0b128b99146?default-tab=js%2Cresult&theme-id=-2" frameborder="no" loading="lazy" allowtransparency="true">
+							See the Pen <a href="https://codepen.io/editor/m_hasbie/pen/01a27d34-9ac4-72aa-aa11-e0b128b99146">
+							react-leaflet-easyprint example for react-leaflet@5.x</a> by M. Hasbie (<a href="https://codepen.io/m_hasbie">@m_hasbie</a>)
+							on <a href="https://codepen.io">CodePen</a>.
 							</iframe>
 						</div>
 					</div>

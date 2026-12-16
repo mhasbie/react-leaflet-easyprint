@@ -76,6 +76,15 @@ async function countMarkerIconPixels(page, dataUrl) {
 }
 
 async function exportA4AndCountTilePixels(page, buttonName, minY) {
+	await page.evaluate(() => {
+		window.__mapHeightsDuringPrint = [];
+		const map = document.querySelector('.leaflet-container');
+		const observer = new MutationObserver(() => {
+			window.__mapHeightsDuringPrint.push(map.getBoundingClientRect().height);
+		});
+		observer.observe(map, { attributes: true, attributeFilter: ['style'] });
+		window.__mapHeightObserver = observer;
+	});
 	const downloadPromise = page.waitForEvent('download', { timeout: 20000 });
 	await page.getByRole('button', { name: buttonName }).click();
 	await expect(page.getByTestId('print-event')).toHaveText('finished', { timeout: 20000 });
@@ -85,7 +94,8 @@ async function exportA4AndCountTilePixels(page, buttonName, minY) {
 	const dataUrl = 'data:image/png;base64,' + buffer.toString('base64');
 	return {
 		tilePixels: await countTilePixelsBelow(page, dataUrl, minY),
-		markerPixels: await countMarkerIconPixels(page, dataUrl)
+		markerPixels: await countMarkerIconPixels(page, dataUrl),
+		mapHeights: await page.evaluate(() => window.__mapHeightsDuringPrint)
 	};
 }
 
@@ -155,6 +165,7 @@ test('exports A4 portrait with tiles that finish loading after the resize', asyn
 	const pixels = await exportA4AndCountTilePixels(page, 'Print programmatically', 500);
 	expect(pixels.tilePixels).toBeGreaterThan(0);
 	expect(pixels.markerPixels).toBeGreaterThan(0);
+	expect(pixels.mapHeights).toContain(1045);
 });
 
 test('exports A4 landscape with tiles that finish loading after the resize', async ({ page }) => {
@@ -162,6 +173,7 @@ test('exports A4 landscape with tiles that finish loading after the resize', asy
 	const pixels = await exportA4AndCountTilePixels(page, 'Print landscape programmatically', 500);
 	expect(pixels.tilePixels).toBeGreaterThan(0);
 	expect(pixels.markerPixels).toBeGreaterThan(0);
+	expect(pixels.mapHeights).toContain(715);
 });
 
 test('prints A4 portrait with tiles and markers in the print image', async ({ page }) => {
